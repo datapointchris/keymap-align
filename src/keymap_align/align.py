@@ -86,8 +86,29 @@ STOCK_ZMK_BEHAVIORS = {
     '&sticky_key',  # Other stock behaviors
 }
 
-# Behaviors that take multiple parameters (including behavior parameters)
-MULTI_PARAM_BEHAVIORS = {'&hmr', '&hml', '&hmrt', '&hmlt', '&ltl', '&ltr', '&td'}
+
+@dataclass(frozen=True)
+class ParameterShape:
+    """How many parameters a behavior takes, and the parameter positions where a behavior may sit."""
+
+    count: int
+    behavior_positions: frozenset[int]
+
+
+BEHAVIOR_IN_EITHER_POSITION = ParameterShape(count=2, behavior_positions=frozenset({0, 1}))
+BEHAVIOR_IN_FIRST_POSITION = ParameterShape(count=2, behavior_positions=frozenset({0}))
+
+# The behaviors whose parameters may themselves be behaviors. Every other behavior's
+# binding ends at the next token starting with `&`.
+MULTI_PARAM_BEHAVIORS = {
+    '&hmr': BEHAVIOR_IN_EITHER_POSITION,
+    '&hml': BEHAVIOR_IN_EITHER_POSITION,
+    '&hmrt': BEHAVIOR_IN_EITHER_POSITION,
+    '&hmlt': BEHAVIOR_IN_EITHER_POSITION,
+    '&ltl': BEHAVIOR_IN_FIRST_POSITION,
+    '&ltr': BEHAVIOR_IN_FIRST_POSITION,
+    '&td': BEHAVIOR_IN_FIRST_POSITION,
+}
 
 
 def get_behavior_color(behavior, colors):
@@ -140,30 +161,16 @@ def parse_tokens_into_bindings(tokens, binding_macros):
 
 
 def handle_multi_param_behavior(tokens, i, binding_parts, binding_macros):
-    """Handle behaviors that can take multiple parameters including behavior parameters."""
-    behavior = binding_parts[0].lower()
+    """Collect the parameters of a behavior in MULTI_PARAM_BEHAVIORS, as its ParameterShape allows."""
+    shape = MULTI_PARAM_BEHAVIORS[binding_parts[0].lower()]
+    max_params = shape.count
     param_count = 0
-
-    # Define parameter patterns for different behaviors
-    # Each behavior can have different valid parameter patterns
-    behavior_param_rules = {
-        '&hmr': [1, 2],  # Can take 1 or 2 parameters
-        '&hml': [1, 2],  # Can take 1 or 2 parameters
-        '&hmrt': [1, 2],  # Can take 1 or 2 parameters
-        '&hmlt': [1, 2],  # Can take 1 or 2 parameters
-        '&ltl': [2],  # Always takes 2 parameters
-        '&ltr': [2],  # Always takes 2 parameters
-        '&td': [1, 2],  # Can take 1 or 2 parameters
-    }
-
-    max_params = max(behavior_param_rules.get(behavior, [2]))  # Default to 2 if not specified
 
     while i < len(tokens) and param_count < max_params:
         if tokens[i] in binding_macros:
             break
         if tokens[i].startswith('&'):
-            # For behaviors like &hmr, &hml, &hmrt, &hmlt, a behavior can be the second parameter
-            if param_count == 0 or (param_count == 1 and behavior in ('&hmr', '&hml', '&hmrt', '&hmlt')):
+            if param_count in shape.behavior_positions:
                 binding_parts.append(tokens[i])
                 i += 1
                 param_count += 1

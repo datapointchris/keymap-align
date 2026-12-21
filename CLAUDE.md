@@ -42,10 +42,10 @@ A name the keymap file `#define`s to a binding, such as `#define XXX &none`, als
 name defined in an included file is not seen. The file does not carry the include path its build
 resolves against. So such a name still reads as a parameter, and nothing reports it.
 
-`MULTI_PARAM_BEHAVIORS` names the behaviors whose parameters may be behaviors. Inside
-`handle_multi_param_behavior`, `behavior_param_rules` holds each one's parameter count, and a
-tuple names the ones that take a behavior in second position. The set and both tables describe one
-fact and must agree. The names in them are user-defined hold-taps, not ZMK built-ins. A keymap whose
+`MULTI_PARAM_BEHAVIORS` names the behaviors whose parameters may be behaviors. It maps each one to
+a `ParameterShape`: its parameter count and the positions where a behavior parameter may sit.
+`handle_multi_param_behavior` reads both from that entry, so a new behavior is one line in the
+table. Apart from `&td`, the names are user-defined hold-taps, not ZMK built-ins. A keymap whose
 own hold-tap takes a behavior parameter under another name misparses without an error.
 
 `DIMMED_BEHAVIORS`, `KEYPRESS_BEHAVIORS` and `STOCK_ZMK_BEHAVIORS` only color `--debug` output.
