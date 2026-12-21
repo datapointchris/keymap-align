@@ -69,8 +69,8 @@ git root, or to the filesystem root outside a repository. That lets an editor fo
 conform.nvim pass nothing but `format -k`, from whatever directory the editor runs in.
 
 - A `--layout` or config value is a path when it contains `/` or `\` or ends in `.json`, and a
-  bundled board name otherwise. The rule is written in both `config.py` and `layout_resolver.py`,
-  and the two copies must agree.
+  bundled board name otherwise. `is_file_path` in `layout_resolver.py` owns that rule.
+  `config.py` calls it, and the `--layout` help is built from its constants.
 - A path in the config file resolves against the config file's directory. A path on the command
   line resolves against the working directory.
 - `indent_size` and `padding` come only from the config file. No flag sets them.

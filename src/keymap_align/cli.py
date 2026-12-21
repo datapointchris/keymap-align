@@ -15,6 +15,8 @@ from keymap_align.align import rerun_with_bundled_layout
 from keymap_align.config import find_config_file
 from keymap_align.config import get_align_config
 from keymap_align.config import load_config
+from keymap_align.layout_resolver import LAYOUT_FILE_SUFFIX
+from keymap_align.layout_resolver import PATH_SEPARATORS
 from keymap_align.layout_resolver import describe_bundled_layout
 from keymap_align.layout_resolver import get_bundled_layout_names
 from keymap_align.layout_resolver import resolve_layout
@@ -132,7 +134,10 @@ def format_keymap(
         str | None,
         typer.Option(
             '--layout',
-            help='Bundled layout name, e.g. corne42, or a path to a layout JSON (any value with / or \\ or ending in .json).',
+            help=(
+                'Bundled layout name, e.g. corne42, or a path to a layout JSON '
+                f'(any value with {" or ".join(PATH_SEPARATORS)} or ending in {LAYOUT_FILE_SUFFIX}).'
+            ),
             rich_help_panel='Layout',
         ),
     ] = None,

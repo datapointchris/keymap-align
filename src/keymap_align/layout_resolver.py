@@ -46,9 +46,16 @@ def bundled_layout_path(name: str) -> contextlib.AbstractContextManager[Path]:
     return importlib.resources.as_file(layout_file)
 
 
+PATH_SEPARATORS = ('/', '\\')
+LAYOUT_FILE_SUFFIX = '.json'
+
+
 def is_file_path(value: str) -> bool:
-    """Check if a value looks like a file path rather than a layout name."""
-    return '/' in value or '\\' in value or value.endswith('.json')
+    """Tell a `--layout` or config `layout` value that names a file from one that names a bundled board.
+
+    A value is a path when it holds a path separator or ends in `.json`, and a board name otherwise.
+    """
+    return any(separator in value for separator in PATH_SEPARATORS) or value.endswith(LAYOUT_FILE_SUFFIX)
 
 
 def resolve_layout(
@@ -60,8 +67,8 @@ def resolve_layout(
 
     Precedence: --layout-file > --layout > config > error
 
-    If a value looks like a path (contains / or .json), treat as file path.
-    Otherwise, look up as bundled layout name.
+    A value `is_file_path` calls a path is used as a file path. Any other value is looked up
+    as a bundled layout name.
 
     Args:
         layout_arg: Value from --layout argument (bundled name or path)

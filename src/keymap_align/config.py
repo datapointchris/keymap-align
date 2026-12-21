@@ -5,6 +5,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from keymap_align.layout_resolver import is_file_path
+
 # Default configuration values
 DEFAULT_INDENT_SIZE = 4
 DEFAULT_PADDING = 2
@@ -102,8 +104,7 @@ def resolve_config_layout(config: dict, config_path: Path) -> str | None:
     if layout is None:
         return None
 
-    # Check if it's a path (contains separator or .json extension)
-    if '/' in layout or '\\' in layout or layout.endswith('.json'):
+    if is_file_path(layout):
         # It's a path - resolve relative to config file location
         layout_path = Path(layout)
         if not layout_path.is_absolute():
