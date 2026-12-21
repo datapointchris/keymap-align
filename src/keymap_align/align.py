@@ -658,22 +658,12 @@ def visual_debug_print_formatted_layers(structured_layers, column_widths, colors
 
 
 def print_colored_bindings(clean_bindings, colors):
-    """Print bindings with appropriate coloring applied."""
-
-    def replace_behavior(match):
-        behavior = match.group(0)
-        behavior_parts = behavior.split()
-        behavior_color = get_behavior_color(behavior, colors)
-
-        if len(behavior_parts) > 1:
-            return f'{behavior_color}{behavior_parts[0]}{colors.RESET} {" ".join(behavior_parts[1:])}'
-        return f'{behavior_color}{behavior}{colors.RESET}'
-
+    """Print bindings with each one colored by `colorize_binding`."""
     behavior_pattern = r'&\w+(?:\s+[^&\s]+(?:\s+[^&\s]+)*)?'
 
     for line in clean_bindings.split('\n'):
         if line.strip():
-            colored_line = re.sub(behavior_pattern, replace_behavior, line)
+            colored_line = re.sub(behavior_pattern, lambda match: colorize_binding(match.group(0), colors), line)
             print(f'  {colored_line}')
 
 
