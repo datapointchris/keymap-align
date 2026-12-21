@@ -3,6 +3,7 @@ import os
 import re
 import shlex
 import sys
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -667,6 +668,27 @@ def print_colored_bindings(clean_bindings, colors):
             print(f'  {colored_line}')
 
 
+def write_whole(target_file, content):
+    """Put `content` at `target_file` whole, by writing a temp file beside it and renaming it into place.
+
+    Opening the keymap itself for writing would empty it first, so an interrupted or failed
+    write would leave it truncated. The target is resolved first, so a symlinked keymap keeps
+    its link and the file it points at is replaced. The temp has a unique name in the target's
+    directory, so the rename never crosses a filesystem and two runs never share a temp. It is
+    opened with the mode an ordinary write gets, and removed when anything fails.
+    """
+    target = Path(target_file).resolve()
+    temp = target.with_name(f'{target.name}.{uuid.uuid4().hex}')
+    descriptor = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+    try:
+        with os.fdopen(descriptor, 'w') as f:
+            f.write(content)
+        os.replace(temp, target)
+    except BaseException:
+        temp.unlink(missing_ok=True)
+        raise
+
+
 def align_keymap_with_layout(
     keymap_file,
     layout_file,
@@ -744,7 +766,7 @@ def align_keymap_with_layout(
     target_file = output_file or keymap_file
 
     try:
-        Path(target_file).write_text(output_content)
+        write_whole(target_file, output_content)
 
         if output_file:
             print(f'Output written to: {output_file}')
