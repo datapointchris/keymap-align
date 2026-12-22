@@ -1,5 +1,8 @@
 """Config file discovery and loading for keymap-align."""
 
+import datetime as dt
+import json
+import os
 import subprocess  # nosec B404
 import tomllib
 from dataclasses import dataclass
@@ -21,6 +24,15 @@ class AlignConfig:
     padding: int = DEFAULT_PADDING
 
 
+def file_error_in_words(error: Exception) -> str:
+    """Say why a file could not be read or written, without the errno or codec detail `str(error)` carries."""
+    if isinstance(error, UnicodeDecodeError):
+        return f'it is not {error.encoding} text'
+    if isinstance(error, OSError) and error.strerror:
+        return error.strerror
+    return str(error)
+
+
 def get_git_root(start_path: Path) -> Path | None:
     """Get the git repository root for a path, if it exists."""
     try:
@@ -32,7 +44,7 @@ def get_git_root(start_path: Path) -> Path | None:
             check=True,
         )
         return Path(result.stdout.strip())
-    except (subprocess.CalledProcessError, FileNotFoundError):
+    except (subprocess.CalledProcessError, OSError):
         return None
 
 
@@ -53,7 +65,8 @@ def find_config_file(start_path: Path) -> Path | None:
     current = start_path
     while True:
         config_path = current / 'keymap_align.toml'
-        if config_path.is_file():
+        # os.path answers False for a directory it may not search, where Path.is_file raises.
+        if os.path.isfile(config_path):
             return config_path
 
         # Stop at git root if we have one
@@ -115,6 +128,22 @@ def resolve_config_layout(config: dict, config_path: Path) -> str | None:
     return layout
 
 
+def as_written(value: object) -> str:
+    """Render a parsed config value close to how TOML spells it, so text shows quotes and a bare date none."""
+    if isinstance(value, dt.date | dt.time):
+        return value.isoformat()
+    return json.dumps(value, ensure_ascii=False, default=str)
+
+
+def whole_number(config: dict, key: str, default: int, least: int) -> int:
+    """Return `config[key]` or `default`, raising ValueError for anything but an int of at least `least`."""
+    value = config.get(key, default)
+    # bool is a subclass of int, so isinstance would let `padding = true` through as 1.
+    if type(value) is not int or value < least:
+        raise ValueError(f'{key} must be a whole number of at least {least}, got {as_written(value)}.')
+    return value
+
+
 def get_align_config(config: dict, config_path: Path | None) -> AlignConfig:
     """Build AlignConfig from parsed config dictionary.
 
@@ -124,13 +153,17 @@ def get_align_config(config: dict, config_path: Path | None) -> AlignConfig:
 
     Returns:
         AlignConfig with values from config or defaults
+
+    Raises:
+        ValueError: If a value is the wrong type or too small
     """
+    if not isinstance(config.get('layout', ''), str):
+        raise ValueError(f'layout must be a board name or a path in quotes, got {as_written(config["layout"])}.')
     layout = resolve_config_layout(config, config_path) if config_path else config.get('layout')
-    indent_size = config.get('indent_size', DEFAULT_INDENT_SIZE)
-    padding = config.get('padding', DEFAULT_PADDING)
 
     return AlignConfig(
         layout=layout,
-        indent_size=indent_size,
-        padding=padding,
+        indent_size=whole_number(config, 'indent_size', DEFAULT_INDENT_SIZE, least=0),
+        # Without a space between columns, the widest binding in one runs into the next.
+        padding=whole_number(config, 'padding', DEFAULT_PADDING, least=1),
     )

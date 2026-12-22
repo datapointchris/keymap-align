@@ -208,6 +208,20 @@ class TestGetAlignConfig:
         expected = str((tmp_path / 'my_layout.json').resolve())
         assert result.layout == expected
 
+    @pytest.mark.parametrize(
+        'config',
+        [
+            pytest.param({'layout': 42}, id='layout that is not text'),
+            pytest.param({'padding': '2'}, id='padding in quotes'),
+            pytest.param({'padding': True}, id='padding that is a boolean'),
+            pytest.param({'padding': 0}, id='padding that joins two columns'),
+            pytest.param({'indent_size': 2.5}, id='indent_size that is not whole'),
+        ],
+    )
+    def test_refuses_a_value_the_aligner_cannot_use(self, tmp_path, config):
+        with pytest.raises(ValueError):
+            get_align_config(config, tmp_path / 'keymap_align.toml')
+
     def test_works_without_config_path(self):
         """Should work when config_path is None."""
         result = get_align_config({'layout': 'piantor', 'indent_size': 8}, None)

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from keymap_align.config import DEFAULT_INDENT_SIZE
 from keymap_align.config import DEFAULT_PADDING
+from keymap_align.config import file_error_in_words
 from keymap_align.layout_resolver import describe_bundled_layout
 from keymap_align.layout_resolver import get_bundled_layout_names
 
@@ -404,23 +405,39 @@ def print_bundled_layouts_that_fit(layers, layout, keymap_file, output_file, deb
         print(f'  {rerun_with_bundled_layout(keymap_file, name, output_file, debug)}', file=sys.stderr)
 
 
+def layout_fault(layout):
+    """Return what stops a parsed layout file from being a grid, or None when its `layout` is one."""
+    if not isinstance(layout, dict) or 'layout' not in layout:
+        return "it must be a JSON object with a 'layout' field, the grid of keys."
+    grid = layout['layout']
+    if not isinstance(grid, list) or not grid or not all(isinstance(row, list) for row in grid):
+        return '\'layout\' must be a list of rows, each a list of "X" and "-" cells.'
+    for number, row in enumerate(grid, start=1):
+        if len(row) != len(grid[0]):
+            return f'row {number} has {len(row)} cells, but row 1 has {len(grid[0])}. Every row needs the same number.'
+    return None
+
+
 def load_layout(layout_file):
+    """Return the parsed layout file, or print why it cannot be used and return None."""
     try:
         with open(layout_file) as f:
             layout = json.load(f)
-
-        if 'layout' not in layout:
-            print("Error: Layout file must contain a 'layout' field", file=sys.stderr)
-            return None
-
-        return layout
-
     except FileNotFoundError:
-        print(f"Error: Layout file '{layout_file}' not found.", file=sys.stderr)
+        print(f"keymap-align: layout file '{layout_file}' not found.", file=sys.stderr)
         return None
     except json.JSONDecodeError as e:
-        print(f"Error: Invalid JSON in layout file '{layout_file}': {e}", file=sys.stderr)
+        print(f"keymap-align: invalid JSON in layout file '{layout_file}': {e}", file=sys.stderr)
         return None
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"keymap-align: cannot read layout file '{layout_file}': {file_error_in_words(e)}", file=sys.stderr)
+        return None
+
+    fault = layout_fault(layout)
+    if fault:
+        print(f"keymap-align: layout file '{layout_file}': {fault}", file=sys.stderr)
+        return None
+    return layout
 
 
 def build_layer_structure(layers, layout):
@@ -731,22 +748,25 @@ def align_keymap_with_layout(
     try:
         keymap_content = Path(keymap_file).read_text()
     except FileNotFoundError:
-        print(f"Error: Keymap file '{keymap_file}' not found.", file=sys.stderr)
+        print(f"keymap-align: keymap file '{keymap_file}' not found.", file=sys.stderr)
+        return False
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"keymap-align: cannot read keymap file '{keymap_file}': {file_error_in_words(e)}", file=sys.stderr)
         return False
 
     try:
         layers = find_layers(keymap_content)
     except KeymapError as e:
-        print(f'Error: {e}', file=sys.stderr)
+        print(f'keymap-align: {e}', file=sys.stderr)
         return False
     if not layers:
-        print('Error: No layers found in keymap file.', file=sys.stderr)
+        print('keymap-align: no layers found in keymap file.', file=sys.stderr)
         return False
 
     names = [layer.name for layer in layers]
     duplicates = sorted({name for name in names if names.count(name) > 1})
     if duplicates:
-        print(f'Error: more than one layer node is named {", ".join(duplicates)}', file=sys.stderr)
+        print(f'keymap-align: more than one layer node is named {", ".join(duplicates)}', file=sys.stderr)
         return False
 
     print(f'Found layers: {", ".join(names)}')
@@ -764,7 +784,7 @@ def align_keymap_with_layout(
         output_content = realign_bindings(keymap_content, layers, structured_layers, column_widths, layout, indent_size)
     except KeymapError as e:
         for problem in str(e).splitlines():
-            print(f'Error: {problem}', file=sys.stderr)
+            print(f'keymap-align: {problem}', file=sys.stderr)
         print('Nothing was written.', file=sys.stderr)
         print_bundled_layouts_that_fit(layers, layout, keymap_file, output_file, debug)
         return False
@@ -787,7 +807,7 @@ def align_keymap_with_layout(
             print(f'Keymap formatted in place: {keymap_file}')
 
     except OSError as e:
-        print(f"Error writing to file '{target_file}': {e}", file=sys.stderr)
+        print(f"keymap-align: cannot write '{target_file}': {file_error_in_words(e)}", file=sys.stderr)
         return False
 
     print(f'Keymap aligned using layout: {layout_file}')

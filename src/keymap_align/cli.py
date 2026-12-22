@@ -1,6 +1,7 @@
 """Command-line interface for keymap-align."""
 
 import importlib.metadata
+import os
 import sys
 from pathlib import Path
 from typing import Annotated
@@ -12,6 +13,7 @@ from pyselfupdate.typercmd import run_update
 
 from keymap_align.align import align_keymap_with_layout
 from keymap_align.align import rerun_with_bundled_layout
+from keymap_align.config import file_error_in_words
 from keymap_align.config import find_config_file
 from keymap_align.config import get_align_config
 from keymap_align.config import load_config
@@ -170,15 +172,20 @@ def format_keymap(
         try:
             config = load_config(config_path)
         except Exception as e:
-            print(f'Warning: Failed to load config from {config_path}: {e}', file=sys.stderr)
+            print(f'keymap-align: warning: ignoring {config_path}: {file_error_in_words(e)}', file=sys.stderr)
 
-    align_config = get_align_config(config, config_path)
+    try:
+        align_config = get_align_config(config, config_path)
+    except ValueError as e:
+        print(f'keymap-align: {config_path}: {e}', file=sys.stderr)
+        raise typer.Exit(1) from e
 
-    if layout_file is not None and not Path(layout_file).exists():
+    # os.path answers False for a path it may not reach, where Path.exists raises.
+    if layout_file is not None and not os.path.exists(layout_file):
         bundled_name = layout_file.removesuffix('.json')
         if bundled_name in get_bundled_layout_names():
             print(
-                f"Error: Layout file '{layout_file}' not found. --layout-file (-l) reads a file, "
+                f"keymap-align: layout file '{layout_file}' not found. --layout-file (-l) reads a file, "
                 f'and {bundled_name} is a bundled layout, which --layout names:',
                 file=sys.stderr,
             )
@@ -188,7 +195,7 @@ def format_keymap(
     try:
         layout_context = resolve_layout(layout, layout_file, align_config.layout)
     except ValueError as e:
-        print(f'Error: {e}', file=sys.stderr)
+        print(f'keymap-align: {e}', file=sys.stderr)
         raise typer.Exit(1) from e
 
     with layout_context as layout_path:

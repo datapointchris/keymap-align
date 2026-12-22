@@ -48,7 +48,8 @@ padding = 2          # spaces between columns
 - A `layout` value containing `/` or `\`, or ending in `.json`, is a path. A relative path resolves against the config file's directory. Any other value is a bundled board name.
 - `--layout` or `--layout-file` beats the config file. Passing both is a usage error, exit 2.
 - `indent_size` and `padding` are set only here. No flag sets them.
-- A config file that fails to parse prints a warning, and the run continues without it.
+- `indent_size` is a whole number of at least 0, and `padding` one of at least 1. Any other value stops the run with exit 1.
+- A config file that cannot be read or parsed prints a warning, and the run continues without it.
 
 The search lets an editor formatter pass nothing but the keymap. For conform.nvim:
 
@@ -75,6 +76,8 @@ Layout files define the physical key matrix using `"X"` for key positions and `"
   ]
 }
 ```
+
+Every row needs the same number of cells, so write each gap as a `"-"`, at the end of a row too.
 
 The bundled boards are files in this format in `src/keymap_align/layouts/`. Adding a file there adds a board, named by the file stem.
 

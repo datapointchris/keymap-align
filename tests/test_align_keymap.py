@@ -536,21 +536,20 @@ class TestErrorHandling:
         success = align_keymap_with_layout(nonexistent_keymap, nonexistent_layout, str(output_file))
         assert not success  # Should fail gracefully
 
-    def test_malformed_json(self, tmp_path):
-        """Test handling of malformed JSON layout file."""
-        # Create malformed JSON file
-        bad_layout_file = tmp_path / 'bad_layout.json'
-        bad_layout_file.write_text('{ invalid json')
+    @pytest.mark.parametrize(
+        'content',
+        [
+            pytest.param('{ invalid json', id='malformed JSON'),
+            pytest.param('5', id='not an object'),
+            pytest.param('{"layout": [5]}', id='rows that are not lists'),
+            pytest.param('{"layout": [["X"], ["X", "X"]]}', id='rows of different lengths'),
+        ],
+    )
+    def test_unusable_layout_is_refused(self, tmp_path, content):
+        layout_file = tmp_path / 'layout.json'
+        layout_file.write_text(content)
 
-        output_file = tmp_path / 'output.keymap'
-        keymap_file = tmp_path / 'test.keymap'
-
-        # Create minimal keymap
-        keymap_file.write_text('/ { keymap { BASE { bindings = < &kp A >; }; }; };')
-
-        # Should handle malformed JSON gracefully
-        success = align_keymap_with_layout(str(keymap_file), str(bad_layout_file), str(output_file))
-        assert not success  # Should fail gracefully
+        assert load_layout(layout_file) is None
 
     def test_excess_bindings_exit_nonzero_and_write_nothing(self, tmp_path):
         keymap = tmp_path / 'excess.keymap'
@@ -599,8 +598,8 @@ class TestErrorHandling:
 
         assert not align_keymap_with_layout(str(keymap), str(get_test_file('layouts/corne_6key_simple_layout.json')))
         captured = capsys.readouterr()
-        assert "Error: no 'keymap {' node found" in captured.err
-        assert 'Error' not in captured.out
+        assert "no 'keymap {' node found" in captured.err
+        assert "no 'keymap {' node found" not in captured.out
 
 
 class TestNodeContentSurvives:
