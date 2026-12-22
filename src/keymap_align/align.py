@@ -492,6 +492,19 @@ def first_lost_token(original, realigned):
     return None
 
 
+def way_past_lost_token(token):
+    """Return the sentence that tells a reader how to get past `token`, a token realigning would drop.
+
+    A name gets the one condition that makes it a binding. Whether an included file defines it
+    is unknown here, so the sentence does not say.
+    """
+    if '//' in token or '/*' in token:
+        return 'Move the comment outside the < > and run again.'
+    if token.isidentifier():
+        return f"A bare name starts a binding only where this file has '#define {token} &...' for it."
+    return 'It is neither a binding nor a parameter of the binding before it.'
+
+
 def realign_bindings(keymap_content, layers, structured_layers, column_widths, layout, indent_size=DEFAULT_INDENT_SIZE):
     """Return `keymap_content` with the inside of each layer's `bindings` array realigned.
 
@@ -514,7 +527,7 @@ def realign_bindings(keymap_content, layers, structured_layers, column_widths, l
         if lost is not None:
             problems.append(
                 f"layer '{layer.name}' holds '{lost.group(0)}' on line {line_number(keymap_content, layer.start + lost.start())} "
-                'inside its bindings, which realigning would drop'
+                f'inside its bindings, which realigning would drop. {way_past_lost_token(lost.group(0))}'
             )
             continue
         pieces.append(keymap_content[cursor : layer.start])
