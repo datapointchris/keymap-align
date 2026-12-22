@@ -46,7 +46,7 @@ padding = 2          # spaces between columns
 
 - The search starts in the keymap file's directory and walks up to the git root, or to the filesystem root outside a repository. The working directory plays no part.
 - A `layout` value containing `/` or `\`, or ending in `.json`, is a path. A relative path resolves against the config file's directory. Any other value is a bundled board name.
-- `--layout-file` beats `--layout`, and either flag beats the config file.
+- `--layout` or `--layout-file` beats the config file. Passing both is a usage error, exit 2.
 - `indent_size` and `padding` are set only here. No flag sets them.
 - A config file that fails to parse prints a warning, and the run continues without it.
 

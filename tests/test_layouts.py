@@ -92,10 +92,10 @@ class TestBundledLayoutPath:
 class TestResolveLayout:
     """Tests for resolve_layout function."""
 
-    def test_layout_file_takes_precedence(self):
-        """--layout-file should take precedence over other options."""
+    def test_layout_file_takes_precedence_over_config(self):
+        """--layout-file should take precedence over config."""
         with resolve_layout(
-            layout_arg='corne42',
+            layout_arg=None,
             layout_file_arg='/custom/path.json',
             config_layout='piantor',
         ) as path:

@@ -63,8 +63,8 @@ reindented.
 
 ## The layout is found from the keymap's directory, not the working directory
 
-The layout comes from `--layout-file`, then `--layout`, then the `layout` key of the nearest
-`keymap_align.toml`. The config search starts in the keymap file's directory and walks up to the
+The layout comes from `--layout-file` or `--layout`, then from the `layout` key of the nearest
+`keymap_align.toml`. `format` refuses the two flags together with exit 2. The config search starts in the keymap file's directory and walks up to the
 git root, or to the filesystem root outside a repository. That lets an editor formatter such as
 conform.nvim pass nothing but `format -k`, from whatever directory the editor runs in.
 

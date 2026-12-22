@@ -662,6 +662,17 @@ class TestFormatCommand:
         assert printed[:2] == ['keymap-align', 'format']
         assert CliRunner().invoke(app, printed[1:]).exit_code == 0
 
+    def test_both_layout_flags_are_a_usage_error(self, tmp_path):
+        keymap = tmp_path / 'glove80.keymap'
+        shutil.copy(get_test_file('test_keymaps/misaligned/glove80_input_badly_aligned.keymap'), keymap)
+        before = keymap.read_bytes()
+        layout_file = get_test_file('layouts/glove80_80key_layout.json')
+
+        result = CliRunner().invoke(app, ['format', '-k', str(keymap), '--layout', 'glove80', '-l', str(layout_file)])
+
+        assert result.exit_code == 2
+        assert keymap.read_bytes() == before
+
 
 @pytest.mark.parametrize(
     ('tty', 'environ', 'palette'),

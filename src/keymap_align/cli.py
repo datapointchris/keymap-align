@@ -42,7 +42,8 @@ FORMAT_HELP = (
     "Align a ZMK keymap so its bindings sit in columns matching the keyboard's physical shape. "
     'The layout is what tells the aligner where the physical gaps are, so every run needs one: '
     'name a bundled board with --layout, point at your own with --layout-file, or let a '
-    'keymap_align.toml beside the keymap supply it. A flag beats the config file. '
+    'keymap_align.toml beside the keymap supply it. Pass one of the two flags at most. '
+    'Either one beats the config file. '
     'Without --output the keymap is rewritten in place.'
 )
 
@@ -158,6 +159,10 @@ def format_keymap(
         ),
     ] = False,
 ) -> None:
+    if layout is not None and layout_file is not None:
+        print('keymap-align: pass --layout or --layout-file, not both.', file=sys.stderr)
+        raise typer.Exit(2)
+
     keymap_path = Path(keymap).resolve()
     config = {}
     config_path = find_config_file(keymap_path.parent)

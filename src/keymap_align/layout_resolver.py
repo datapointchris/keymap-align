@@ -65,7 +65,8 @@ def resolve_layout(
 ) -> contextlib.AbstractContextManager[Path]:
     """Resolve layout to a file path based on precedence rules.
 
-    Precedence: --layout-file > --layout > config > error
+    Precedence: --layout-file or --layout > config > error. The command refuses the two flags
+    together, so at most one of `layout_arg` and `layout_file_arg` is given.
 
     A value `is_file_path` calls a path is used as a file path. Any other value is looked up
     as a bundled layout name.
