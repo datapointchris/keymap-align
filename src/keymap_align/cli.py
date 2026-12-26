@@ -47,6 +47,10 @@ FORMAT_HELP = (
     'keymap_align.toml beside the keymap supply it. Pass one of the two flags at most. '
     'Either one beats the config file. '
     'Without --output the keymap is rewritten in place.'
+    '\n\n'
+    'Exits 0 when the keymap is aligned, 1 when the keymap, layout or config cannot be used, '
+    'and 2 when the command is mistyped: both layout flags, no layout at all, a board name '
+    'that does not ship with the tool, or a board name given to --layout-file.'
 )
 
 FORMAT_EPILOG = """
@@ -190,13 +194,15 @@ def format_keymap(
                 file=sys.stderr,
             )
             print(f'  {rerun_with_bundled_layout(keymap, bundled_name, output, debug)}', file=sys.stderr)
-            raise typer.Exit(1)
+            raise typer.Exit(2)
 
     try:
         layout_context = resolve_layout(layout, layout_file, align_config.layout)
     except ValueError as e:
         print(f'keymap-align: {e}', file=sys.stderr)
-        raise typer.Exit(1) from e
+        # An unknown board in keymap_align.toml is a bad config value, as get_align_config's are.
+        from_config = layout is None and align_config.layout is not None
+        raise typer.Exit(1 if from_config else 2) from e
 
     with layout_context as layout_path:
         success = align_keymap_with_layout(

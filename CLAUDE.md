@@ -64,7 +64,10 @@ reindented.
 ## The layout is found from the keymap's directory, not the working directory
 
 The layout comes from `--layout-file` or `--layout`, then from the `layout` key of the nearest
-`keymap_align.toml`. `format` refuses the two flags together with exit 2. The config search starts in the keymap file's directory and walks up to the
+`keymap_align.toml`. `format` exits 2 for what the command line got wrong: the two flags together,
+no layout from any source, an unknown board from `--layout`, or a bundled board name given to
+`--layout-file`. An unknown board named by the config file exits 1, like any other bad config
+value. The config search starts in the keymap file's directory and walks up to the
 git root, or to the filesystem root outside a repository. That lets an editor formatter such as
 conform.nvim pass nothing but `format -k`, from whatever directory the editor runs in.
 
