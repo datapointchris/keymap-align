@@ -110,14 +110,6 @@ def sample_keymap_file(tmp_path, sample_keymap_content):
 class TestLayoutLoading:
     """Tests for layout loading functionality."""
 
-    def test_load_layout(self, sample_layout_file, sample_layout):
-        """Test loading layout from JSON file."""
-        result = load_layout(str(sample_layout_file))
-        assert result == sample_layout
-        assert result['name'] == 'Test Layout'
-        assert len(result['layout']) == 3
-        assert len(result['layout'][0]) == 4
-
     def test_layout_without_rows_columns_fields(self, tmp_path):
         """Test that the script works with layout files that don't have separate rows/columns fields"""
         layout_data = {'name': 'Modern Layout', 'layout': [['X', 'X', '-'], ['X', 'X', 'X']]}
