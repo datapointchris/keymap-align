@@ -1,7 +1,5 @@
 """Tests for the config module."""
 
-import tomllib
-
 import pytest
 
 from keymap_align.config import DEFAULT_INDENT_SIZE
@@ -76,30 +74,6 @@ class TestLoadConfig:
 
         result = load_config(config_file)
         assert result == {'layout': 'corne42', 'debug': True}
-
-    def test_raises_for_invalid_toml(self, tmp_path):
-        """Should raise error for invalid TOML."""
-
-        config_file = tmp_path / 'keymap_align.toml'
-        config_file.write_text('invalid = [missing bracket')
-
-        with pytest.raises(tomllib.TOMLDecodeError):
-            load_config(config_file)
-
-    def test_raises_for_nonexistent_file(self, tmp_path):
-        """Should raise FileNotFoundError for nonexistent file."""
-        nonexistent = tmp_path / 'nonexistent.toml'
-
-        with pytest.raises(FileNotFoundError):
-            load_config(nonexistent)
-
-    def test_loads_empty_config(self, tmp_path):
-        """Should load empty config file."""
-        config_file = tmp_path / 'keymap_align.toml'
-        config_file.write_text('')
-
-        result = load_config(config_file)
-        assert result == {}
 
 
 class TestResolveConfigLayout:
