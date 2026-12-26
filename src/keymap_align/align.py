@@ -260,7 +260,7 @@ def closing_brace(masked, open_brace):
             depth -= 1
             if depth == 0:
                 return i
-    raise KeymapError(f'the brace on line {line_number(masked, open_brace)} is never closed')
+    raise KeymapError(f'the brace on line {line_number(masked, open_brace)} is never closed. Add the }} that closes it and run again.')
 
 
 def statements(masked, start, end):
@@ -294,7 +294,9 @@ def closing_angle(masked, open_angle, end):
             depth -= 1
         elif masked[i] == '>' and depth == 0:
             return i
-    raise KeymapError(f'the bindings array opened on line {line_number(masked, open_angle)} is never closed')
+    raise KeymapError(
+        f'the bindings array opened on line {line_number(masked, open_angle)} is never closed. Add the > that closes it and run again.'
+    )
 
 
 def read_layer(keymap_content, masked, name, body_start, body_end, binding_macros):
@@ -316,7 +318,7 @@ def read_layer(keymap_content, masked, name, body_start, body_end, binding_macro
             if masked[close_angle + 1 : end].strip():
                 raise KeymapError(
                     f"layer '{name}' continues its bindings past the '>' on line {line_number(masked, close_angle)}, "
-                    'and the aligner reads a single < > array'
+                    'and the aligner reads a single < > array. Merge them into one < > array and run again.'
                 )
             keyword = start + len(statement) - len(statement.lstrip())
             array = (open_angle + 1, close_angle, keyword)
@@ -348,7 +350,9 @@ def find_layers(keymap_content):
     binding_macros = frozenset(BINDING_MACRO.findall(masked))
     keymap_match = KEYMAP_NODE.search(masked)
     if keymap_match is None:
-        raise KeymapError("no 'keymap {' node found")
+        raise KeymapError(
+            "no 'keymap {' node found. Check that -k names the ZMK .keymap file whose 'keymap { ... }' node holds the layers."
+        )
     open_brace = keymap_match.end() - 1
     close_brace = closing_brace(masked, open_brace)
 
@@ -425,7 +429,11 @@ def load_layout(layout_file):
         with open(layout_file) as f:
             layout = json.load(f)
     except FileNotFoundError:
-        print(f"keymap-align: layout file '{layout_file}' not found.", file=sys.stderr)
+        print(
+            f"keymap-align: layout file '{layout_file}' not found. Check the path, "
+            f'or name a bundled layout with --layout: {", ".join(get_bundled_layout_names())}.',
+            file=sys.stderr,
+        )
         return None
     except json.JSONDecodeError as e:
         print(f"keymap-align: invalid JSON in layout file '{layout_file}': {e}", file=sys.stderr)
@@ -537,7 +545,10 @@ def realign_bindings(keymap_content, layers, structured_layers, column_widths, l
     cursor = 0
     for layer in layers:
         if len(layer.bindings) > key_count:
-            problems.append(f"layer '{layer.name}' holds {len(layer.bindings)} bindings, but the layout has {key_count} keys")
+            problems.append(
+                f"layer '{layer.name}' holds {len(layer.bindings)} bindings, but the layout has {key_count} keys. "
+                f'Remove {len(layer.bindings) - key_count} of its bindings, or use a layout with {len(layer.bindings)} keys.'
+            )
             continue
         rows = format_binding_rows(structured_layers[layer.name]['rows'], column_widths, indent_size)
         realigned = '\n' + '\n'.join(rows) + '\n' + layer.indent
@@ -749,7 +760,7 @@ def align_keymap_with_layout(
     try:
         keymap_content = Path(keymap_file).read_text()
     except FileNotFoundError:
-        print(f"keymap-align: keymap file '{keymap_file}' not found.", file=sys.stderr)
+        print(f"keymap-align: keymap file '{keymap_file}' not found. Check the path given to -k.", file=sys.stderr)
         return False
     except (OSError, UnicodeDecodeError) as e:
         print(f"keymap-align: cannot read keymap file '{keymap_file}': {file_error_in_words(e)}", file=sys.stderr)
@@ -761,13 +772,21 @@ def align_keymap_with_layout(
         print(f'keymap-align: {e}', file=sys.stderr)
         return False
     if not layers:
-        print('keymap-align: no layers found in keymap file.', file=sys.stderr)
+        print(
+            "keymap-align: no layers found in keymap file. A layer is a node inside 'keymap { }' "
+            "with a 'bindings = < ... >;' property. Add one and run again.",
+            file=sys.stderr,
+        )
         return False
 
     names = [layer.name for layer in layers]
     duplicates = sorted({name for name in names if names.count(name) > 1})
     if duplicates:
-        print(f'keymap-align: more than one layer node is named {", ".join(duplicates)}', file=sys.stderr)
+        print(
+            f'keymap-align: more than one layer node is named {", ".join(duplicates)}. '
+            'Rename them so each layer node has its own name, then run again.',
+            file=sys.stderr,
+        )
         return False
 
     print(f'Found layers: {", ".join(names)}')
