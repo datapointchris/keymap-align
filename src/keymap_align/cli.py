@@ -17,6 +17,7 @@ from keymap_align.config import file_error_in_words
 from keymap_align.config import find_config_file
 from keymap_align.config import get_align_config
 from keymap_align.config import load_config
+from keymap_align.layout_resolver import LAYOUT_FILE_SAMPLE
 from keymap_align.layout_resolver import LAYOUT_FILE_SUFFIX
 from keymap_align.layout_resolver import PATH_SEPARATORS
 from keymap_align.layout_resolver import describe_bundled_layout
@@ -47,6 +48,9 @@ FORMAT_HELP = (
     'keymap_align.toml beside the keymap supply it. Pass one of the two flags at most. '
     'Either one beats the config file. '
     'Without --output the keymap is rewritten in place.'
+    '\n\n'
+    f'A layout file is a JSON object whose "layout" field holds one list per row: {LAYOUT_FILE_SAMPLE}. '
+    'Each "X" is a key and each "-" is a gap. Every row has the same number of cells.'
     '\n\n'
     'Exits 0 when the keymap is aligned, 1 when the keymap, layout or config cannot be used, '
     'and 2 when the command is mistyped: both layout flags, no layout at all, a board name '
@@ -150,7 +154,12 @@ def format_keymap(
     ] = None,
     layout_file: Annotated[
         str | None,
-        typer.Option('--layout-file', '-l', help='Layout JSON to use instead of a bundled one.', rich_help_panel='Layout'),
+        typer.Option(
+            '--layout-file',
+            '-l',
+            help='Layout JSON to use instead of a bundled one: a "layout" grid of "X" keys and "-" gaps, as shown above.',
+            rich_help_panel='Layout',
+        ),
     ] = None,
     output: Annotated[
         str | None,

@@ -10,6 +10,7 @@ from pathlib import Path
 from keymap_align.config import DEFAULT_INDENT_SIZE
 from keymap_align.config import DEFAULT_PADDING
 from keymap_align.config import file_error_in_words
+from keymap_align.layout_resolver import LAYOUT_FILE_SAMPLE
 from keymap_align.layout_resolver import describe_bundled_layout
 from keymap_align.layout_resolver import get_bundled_layout_names
 
@@ -408,7 +409,7 @@ def print_bundled_layouts_that_fit(layers, layout, keymap_file, output_file, deb
 def layout_fault(layout):
     """Return what stops a parsed layout file from being a grid, or None when its `layout` is one."""
     if not isinstance(layout, dict) or 'layout' not in layout:
-        return "it must be a JSON object with a 'layout' field, the grid of keys."
+        return f"it must be a JSON object with a 'layout' field, the grid of keys, such as {LAYOUT_FILE_SAMPLE}"
     grid = layout['layout']
     if not isinstance(grid, list) or not grid or not all(isinstance(row, list) for row in grid):
         return '\'layout\' must be a list of rows, each a list of "X" and "-" cells.'

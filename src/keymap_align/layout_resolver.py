@@ -49,6 +49,10 @@ def bundled_layout_path(name: str) -> contextlib.AbstractContextManager[Path]:
 PATH_SEPARATORS = ('/', '\\')
 LAYOUT_FILE_SUFFIX = '.json'
 
+# The smallest layout file that shows the whole shape: a key ("X"), a gap ("-") and rows of one length.
+# Help and the refusal of a malformed file both quote it.
+LAYOUT_FILE_SAMPLE = '{"layout": [["X", "X", "-", "X", "X"], ["X", "X", "X", "X", "X"]]}'
+
 
 def is_file_path(value: str) -> bool:
     """Tell a `--layout` or config `layout` value that names a file from one that names a bundled board.
