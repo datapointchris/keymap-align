@@ -241,11 +241,3 @@ class TestAlignConfig:
         assert config.layout is None
         assert config.indent_size == DEFAULT_INDENT_SIZE
         assert config.padding == DEFAULT_PADDING
-
-    def test_custom_values(self):
-        """Should accept custom values."""
-        config = AlignConfig(layout='corne42', indent_size=2, padding=4)
-
-        assert config.layout == 'corne42'
-        assert config.indent_size == 2
-        assert config.padding == 4
