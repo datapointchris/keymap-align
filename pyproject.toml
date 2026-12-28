@@ -27,7 +27,6 @@ keymap-align = "keymap_align.cli:app"
 
 [dependency-groups]
 dev = [
-    "bandit>=1.7.8",
     "mypy>=1.10.0",
     "ruff==0.17.1",
     "pre-commit>=4.3.0",
@@ -36,10 +35,6 @@ dev = [
 
 
 # ---------- Tool Configurations ---------- #
-
-
-[tool.bandit]
-exclude_dirs = [".git", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".venv", "tests"]
 
 
 [tool.codespell]
