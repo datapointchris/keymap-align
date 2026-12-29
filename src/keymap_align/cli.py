@@ -139,12 +139,13 @@ def root(
 def format_keymap(
     keymap: Annotated[
         str,
-        typer.Option('--keymap', '-k', help='The .keymap file to align.', rich_help_panel='Input'),
+        typer.Option('--keymap', '-k', metavar='KEYMAP', help='The .keymap file to align.', rich_help_panel='Input'),
     ],
     layout: Annotated[
         str | None,
         typer.Option(
             '--layout',
+            metavar='BOARD|PATH',
             help=(
                 'Bundled layout name, e.g. corne42, or a path to a layout JSON '
                 f'(any value with {" or ".join(PATH_SEPARATORS)} or ending in {LAYOUT_FILE_SUFFIX}).'
@@ -157,13 +158,16 @@ def format_keymap(
         typer.Option(
             '--layout-file',
             '-l',
+            metavar='LAYOUT.json',
             help='Layout JSON to use instead of a bundled one: a "layout" grid of "X" keys and "-" gaps, as shown above.',
             rich_help_panel='Layout',
         ),
     ] = None,
     output: Annotated[
         str | None,
-        typer.Option('--output', '-o', help='Write here instead of rewriting the keymap in place.', rich_help_panel='Output'),
+        typer.Option(
+            '--output', '-o', metavar='PATH', help='Write here instead of rewriting the keymap in place.', rich_help_panel='Output'
+        ),
     ] = None,
     debug: Annotated[
         bool,
