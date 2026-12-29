@@ -789,7 +789,6 @@ def align_keymap_with_layout(
         )
         return False
 
-    print(f'Found layers: {", ".join(names)}')
     layer_data = layers_by_name(layers)
     structured_layers = build_layer_structure(layer_data, layout)
     column_widths = calculate_column_widths(structured_layers, layout, padding)
@@ -812,24 +811,17 @@ def align_keymap_with_layout(
     if debug:
         return True
 
-    for layer in layers:
-        print(f'Formatted {layer.name}: {len(layer.bindings)} bindings')
-
-    # Determine output destination
     target_file = output_file or keymap_file
 
     try:
         write_whole(target_file, output_content)
-
-        if output_file:
-            print(f'Output written to: {output_file}')
-        else:
-            print(f'Keymap formatted in place: {keymap_file}')
-
     except OSError as e:
         print(f"keymap-align: cannot write '{target_file}': {file_error_in_words(e)}", file=sys.stderr)
         return False
 
-    print(f'Keymap aligned using layout: {layout_file}')
-    print('Alignment completed successfully!')
+    # stdout carries no data for format, so the one result line goes to stderr with every other message.
+    if output_file is None and output_content == keymap_content:
+        print(f'keymap-align: {keymap_file} already aligned', file=sys.stderr)
+    else:
+        print(f'keymap-align: aligned {target_file}', file=sys.stderr)
     return True
