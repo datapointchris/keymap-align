@@ -98,8 +98,9 @@ def resolve_layout(
         value = config_layout
     else:
         raise ValueError(
-            'No layout specified. Use --layout <name> for bundled layouts, '
-            '--layout-file <path> for custom layouts, or create keymap_align.toml'
+            'No layout specified. Pass --layout <name> for a bundled board '
+            f'({", ".join(get_bundled_layout_names())}), --layout-file <path> for a layout JSON, '
+            'or set layout in a keymap_align.toml beside the keymap.'
         )
 
     # Resolve the value - either as a path or bundled name

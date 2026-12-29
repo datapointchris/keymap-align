@@ -49,7 +49,7 @@ padding = 2          # spaces between columns
 - `--layout` or `--layout-file` beats the config file. Passing both is a usage error, exit 2.
 - `indent_size` and `padding` are set only here. No flag sets them.
 - `indent_size` is a whole number of at least 0, and `padding` one of at least 1. Any other value stops the run with exit 1.
-- A config file that cannot be read or parsed prints a warning, and the run continues without it.
+- A config file that cannot be read or parsed prints a warning when `--layout` or `--layout-file` names the layout, and the run continues without it. With neither flag, the run stops with exit 1 and names the file.
 
 The search lets an editor formatter pass nothing but the keymap. For conform.nvim:
 

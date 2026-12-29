@@ -77,8 +77,10 @@ conform.nvim pass nothing but `format -k`, from whatever directory the editor ru
 - A path in the config file resolves against the config file's directory. A path on the command
   line resolves against the working directory.
 - `indent_size` and `padding` come only from the config file. No flag sets them.
-- A config file that cannot be read or parsed prints a warning to stderr, and the run continues
-  without it. A value of the wrong type stops the run with exit 1, in `get_align_config`.
+- A config file that cannot be read or parsed prints a warning to stderr when a flag names the
+  layout, and the run continues without it. With no layout flag, the file was the only layout
+  source, so the run stops with exit 1 and names the file. A value of the wrong type stops the
+  run with exit 1, in `get_align_config`.
 - `layout_fault` in `align.py` refuses a layout file whose rows differ in length, because every
   column width is indexed by the first row.
 

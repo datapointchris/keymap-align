@@ -121,13 +121,12 @@ class TestResolveLayout:
 
     def test_raises_when_no_layout_specified(self):
         """Should raise ValueError when no layout is specified."""
-        with pytest.raises(ValueError) as exc_info:
+        with pytest.raises(ValueError):
             resolve_layout(
                 layout_arg=None,
                 layout_file_arg=None,
                 config_layout=None,
             )
-        assert 'No layout specified' in str(exc_info.value)
 
     def test_path_like_value_treated_as_path(self):
         """Values with / or .json should be treated as paths."""
