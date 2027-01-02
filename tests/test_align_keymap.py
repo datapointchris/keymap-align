@@ -543,13 +543,30 @@ class TestErrorHandling:
 
         assert load_layout(layout_file) is None
 
-    def test_excess_bindings_exit_nonzero_and_write_nothing(self, tmp_path):
-        keymap = tmp_path / 'excess.keymap'
-        shutil.copy(get_test_file('test_keymaps/misaligned/glove80_input_excess_bindings.keymap'), keymap)
-        layout_file = get_test_file('layouts/glove80_80key_layout.json')
+    @pytest.mark.parametrize(
+        ('fixture', 'layout_args'),
+        [
+            pytest.param(
+                'test_keymaps/misaligned/glove80_input_excess_bindings.keymap',
+                ['-l', 'layouts/glove80_80key_layout.json'],
+                id='a layer holds more bindings than the layout has keys',
+            ),
+            pytest.param(
+                'test_keymaps/misaligned/corne_6key_input_comments_and_properties.keymap',
+                ['--layout', 'glove80'],
+                id='every layer holds fewer bindings than the layout has keys',
+            ),
+        ],
+    )
+    def test_a_keymap_that_does_not_fit_the_layout_exits_nonzero_and_writes_nothing(self, tmp_path, fixture, layout_args):
+        keymap = tmp_path / 'unfit.keymap'
+        shutil.copy(get_test_file(fixture), keymap)
+        flag, value = layout_args
+        if flag == '-l':
+            value = str(get_test_file(value))
         before = keymap.read_bytes()
 
-        result = CliRunner().invoke(app, ['format', '-k', str(keymap), '-l', str(layout_file)])
+        result = CliRunner().invoke(app, ['format', '-k', str(keymap), flag, value])
 
         assert result.exit_code == 1
         assert keymap.read_bytes() == before

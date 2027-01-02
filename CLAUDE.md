@@ -23,10 +23,14 @@ That catches a comment inside an array, an undefined macro name before the first
 parameter past a multi-parameter behavior's count. The run also refuses, and writes nothing, when:
 
 - a layer holds more bindings than the layout has keys;
+- every layer holds fewer bindings than the layout has keys, because the keymap is for another board;
 - two layer nodes share a name, because the layers are keyed by name;
 - a `bindings` property holds more than one `< >` array.
 
-A layer with too few bindings gets a blank cell for each one missing. `--debug` prints the layout
+When a layout refusal leaves no layer filling the layout, the run prints the bundled boards sized
+for the largest layer. A short layer beside one that fills the layout gets a blank cell for each
+binding missing. Each short layer then gets a warning on stderr, and the result line counts them.
+`--debug` prints the layout
 and each layer's grid, then runs the same checks, so it exits 1 wherever a real run would.
 
 ## A binding ends where the next one starts, so a behavior-valued parameter must be declared

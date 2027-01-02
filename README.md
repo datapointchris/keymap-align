@@ -88,11 +88,12 @@ The bundled boards are files in this format in `src/keymap_align/layouts/`. Addi
 3. **Calculate**: Give each column the width of its widest binding across all layers, plus `padding`
 4. **Rewrite**: Replace the text between each array's `<` and `>` with the aligned rows. Each row is indented `indent_size` spaces, and the closing `>` goes on its own line at the indentation of the line holding `bindings`
 
-Everything outside those arrays is kept byte for byte: comments, blank lines, node names, `display-name`, and every other property, such as `sensor-bindings`. A layer with fewer bindings than the layout has keys gets a blank cell for each one missing.
+Everything outside those arrays is kept byte for byte: comments, blank lines, node names, `display-name`, and every other property, such as `sensor-bindings`. A layer with fewer bindings than the layout has keys gets a blank cell for each one missing, as long as another layer fills the layout. Each such layer gets a warning on stderr, and the result line counts them.
 
-A run exits 1 and writes nothing when the keymap cannot be rewritten without losing text:
+A run exits 1 and writes nothing when the keymap does not fit the layout, or cannot be rewritten without losing text:
 
 - a layer holds more bindings than the layout has keys;
+- every layer holds fewer bindings than the layout has keys, so the keymap is for another board;
 - a `bindings` array holds a comment, or a token that does not belong to any binding, such as an undefined macro name before the first `&`;
 - two layer nodes share a name;
 - a `bindings` property holds more than one `< >` array.

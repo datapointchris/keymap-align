@@ -389,14 +389,14 @@ def rerun_with_bundled_layout(keymap_file, layout_name, output_file=None, debug=
 
 
 def print_bundled_layouts_that_fit(layers, layout, keymap_file, output_file, debug):
-    """When every layer holds more bindings than `layout` has keys, print the bundled layouts sized for the keymap.
+    """When no layer holds as many bindings as `layout` has keys, print the bundled layouts sized for the keymap.
 
-    A layer that fits means the layout matches the keymap and the larger layers hold extra
-    bindings, so then nothing is printed. A bundled layout fits when its key count equals the
+    A layer that fills the layout means the layout matches the keymap and the other layers are
+    at fault, so then nothing is printed. A bundled layout fits when its key count equals the
     largest layer's binding count.
     """
     key_count = sum(row.count('X') for row in layout['layout'])
-    if any(len(layer.bindings) <= key_count for layer in layers):
+    if any(len(layer.bindings) == key_count for layer in layers):
         return
     needed = max(len(layer.bindings) for layer in layers)
     sizes = {name: describe_bundled_layout(name)[1] for name in get_bundled_layout_names()}
@@ -536,11 +536,19 @@ def realign_bindings(keymap_content, layers, structured_layers, column_widths, l
 
     Only the text between each array's `<` and `>` changes, and the `>` goes on its own line
     at the indentation of the line holding `bindings`. Raises KeymapError, naming every layer
-    at fault, when a layer holds more bindings than the layout has keys, or when its array
-    holds text the realigned rows would not reproduce, such as a comment.
+    at fault, when a layer holds more bindings than the layout has keys, when every layer holds
+    fewer, or when its array holds text the realigned rows would not reproduce, such as a comment.
+    A keymap with no layer that fills the layout was written for another board, so padding its
+    layers with blank cells would put its keys in the wrong columns.
     """
     key_count = sum(row.count('X') for row in layout['layout'])
     problems = []
+    if all(len(layer.bindings) < key_count for layer in layers):
+        problems = [
+            f"layer '{layer.name}' holds {len(layer.bindings)} bindings, but the layout has {key_count} keys, "
+            'and no layer fills it. Use a layout with as many keys as the keymap has bindings.'
+            for layer in layers
+        ]
     pieces = []
     cursor = 0
     for layer in layers:
@@ -808,6 +816,15 @@ def align_keymap_with_layout(
         print_bundled_layouts_that_fit(layers, layout, keymap_file, output_file, debug)
         return False
 
+    key_count = sum(row.count('X') for row in layout['layout'])
+    short_layers = [layer for layer in layers if len(layer.bindings) < key_count]
+    for layer in short_layers:
+        print(
+            f"keymap-align: layer '{layer.name}' holds {len(layer.bindings)} bindings, but the layout has {key_count} keys. "
+            f'Its last {key_count - len(layer.bindings)} keys are left blank.',
+            file=sys.stderr,
+        )
+
     if debug:
         return True
 
@@ -820,8 +837,12 @@ def align_keymap_with_layout(
         return False
 
     # stdout carries no data for format, so the one result line goes to stderr with every other message.
+    short = ''
+    if short_layers:
+        noun = 'layer' if len(short_layers) == 1 else 'layers'
+        short = f", with {len(short_layers)} {noun} short of the layout's {key_count} keys"
     if output_file is None and output_content == keymap_content:
-        print(f'keymap-align: {keymap_file} already aligned', file=sys.stderr)
+        print(f'keymap-align: {keymap_file} already aligned{short}', file=sys.stderr)
     else:
-        print(f'keymap-align: aligned {target_file}', file=sys.stderr)
+        print(f'keymap-align: aligned {target_file}{short}', file=sys.stderr)
     return True
