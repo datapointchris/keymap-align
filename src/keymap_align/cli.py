@@ -189,6 +189,15 @@ def format_keymap(
         try:
             config = load_config(config_path)
         except Exception as e:
+            # With no layout flag, the unreadable file was the only place a layout could come from.
+            if layout is None and layout_file is None:
+                print(
+                    f'keymap-align: no layout, because {config_path} cannot be used: {file_error_in_words(e)}. '
+                    'Fix it so it parses, as in layout = "corne42", or pass --layout <name> for one of the '
+                    f'bundled boards: {", ".join(get_bundled_layout_names())}.',
+                    file=sys.stderr,
+                )
+                raise typer.Exit(1) from e
             print(f'keymap-align: warning: ignoring {config_path}: {file_error_in_words(e)}', file=sys.stderr)
 
     try:

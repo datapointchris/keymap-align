@@ -24,7 +24,6 @@ from keymap_align.align import load_layout
 from keymap_align.align import palette_for
 from keymap_align.cli import app
 
-# Consolidated fixtures for cleaner code
 TEST_BASE_DIR = Path(__file__).parent
 
 
@@ -106,7 +105,6 @@ def sample_keymap_file(tmp_path, sample_keymap_content):
     return keymap_file
 
 
-# Test Classes converted to functions
 class TestLayoutLoading:
     """Tests for layout loading functionality."""
 
@@ -225,7 +223,6 @@ class TestLayerExtraction:
         base_layer = layers['BASE']
         layer2 = layers['LAYER2']
 
-        # Check layer structure (new format with bindings and display_name)
         assert isinstance(base_layer, dict)
         assert isinstance(layer2, dict)
         assert 'bindings' in base_layer
@@ -408,11 +405,9 @@ class TestAlignment:
         """Test the complete alignment workflow from input to output."""
         output_file = tmp_path / 'aligned_output.keymap'
 
-        # Run alignment
         success = align_keymap_with_layout(str(sample_keymap_file), str(sample_layout_file), str(output_file))
         assert success, 'Alignment should succeed'
 
-        # Verify output file was created
         assert output_file.exists(), 'Output file should be created'
 
         # Verify output file has content
@@ -430,7 +425,6 @@ class TestAlignment:
         layout_file = get_test_file('layouts/glove80_80key_layout.json')
         output_file = test_output_dir / 'workflow_aligned_output.keymap'
 
-        # Run alignment
         success = align_keymap_with_layout(str(input_file), str(layout_file), str(output_file))
         assert success, 'Real keymap alignment should succeed'
 
@@ -444,7 +438,6 @@ class TestAlignment:
         layout_file = get_test_file('layouts/corne_6key_simple_layout.json')
         output_file = test_output_dir / 'simple_6key_aligned.keymap'
 
-        # Run alignment
         success = align_keymap_with_layout(str(input_file), str(layout_file), str(output_file))
         assert success, 'Simple keymap alignment should succeed'
 
@@ -463,7 +456,6 @@ class TestExactMatching:
         reference_file = get_test_file('test_keymaps/correct/glove80_reference_properly_aligned.keymap')
         output_file = test_output_dir / 'test_aligned_main.keymap'
 
-        # Run alignment
         success = align_keymap_with_layout(str(input_file), str(layout_file), str(output_file))
         assert success, 'Alignment should succeed'
 
@@ -492,7 +484,6 @@ class TestExactMatching:
         reference_file = get_test_file('test_keymaps/correct/glove80_reference_reverse_key_order.keymap')
         output_file = test_output_dir / 'test_aligned_reverse.keymap'
 
-        # Run alignment
         success = align_keymap_with_layout(str(input_file), str(layout_file), str(output_file))
         assert success, 'Reverse alignment should succeed'
 
